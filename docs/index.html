@@ -322,6 +322,19 @@
       line-height: 1.5;
     }
 
+    .formula-box {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #60a5fa;
+      margin: 0.75rem 0;
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border-color);
@@ -344,7 +357,7 @@
     <div class="header-container">
       <div class="logo-group">
         <h1>Riya Moorjani | Quantitative Trading Portfolio</h1>
-        <p>Market Analyst Internship Candidate &bull; Commodity & Rates Trading</p>
+        <p>Quantitative Research &bull; Systematic Commodity &amp; Rates Trading</p>
       </div>
       <div class="header-links">
         <a href="https://github.com/RiyaMoorjani/commodity-trend-backtester" target="_blank" class="btn btn-outline">
@@ -362,7 +375,7 @@
       <h2>Systematic Commodity Futures Trend-Following Engine & Multi-Asset Portfolio Backtester</h2>
       <p>
         An institutional-grade systematic backtesting engine engineered in Python for physical commodity futures (Energy, Metals, Agriculture). 
-        Evaluated on <strong>trading payoff asymmetry, ATR volatility-adjusted position sizing, dynamic trailing stops, and turnover friction</strong>—not naive price prediction.
+        Evaluated on <strong>trading payoff asymmetry, ATR volatility-adjusted position sizing, dynamic trailing stops, and turnover friction</strong>â€”not naive price prediction.
       </p>
       <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
         <a href="https://github.com/RiyaMoorjani/commodity-trend-backtester" target="_blank" class="btn btn-primary">Inspect Full Repository</a>
@@ -390,13 +403,13 @@
       <div class="kpi-card amber">
         <div class="kpi-title">Lookahead Bias Protection</div>
         <div class="kpi-value">1-Day Lag</div>
-        <div class="kpi-sub">Strict $t-1$ signal shift &amp; ATR stops before entries</div>
+        <div class="kpi-sub">Strict prior-day (t-1) signal shift &amp; ATR stops before entries</div>
       </div>
     </section>
 
     <!-- Visual Chart Section -->
     <section class="section-card" id="results">
-      <h3>Multi-Asset Diversified Commodity Portfolio (2019–2024 Real Data)</h3>
+      <h3>Multi-Asset Diversified Commodity Portfolio (2019â€“2024 Real Data)</h3>
       <p class="desc">
         Real continuous futures contracts for <strong>WTI Crude Oil (CL)</strong>, <strong>Gold (GC)</strong>, <strong>Copper (HG)</strong>, and <strong>Corn (ZC)</strong>. 
         Shows how cross-commodity sector diversification and dynamic ATR stops preserve capital through macro shocks (including the April 2020 oil crash).
@@ -484,7 +497,7 @@
             <span style="color: #3b82f6;">&bull;</span> 1. Supply Inelasticity
           </h4>
           <p>
-            When a mine floods, frost hits coffee crops, or pipelines freeze, replacement supply cannot be created instantaneously. Mining exploration requires 7–10 years of capex; agriculture follows seasonal growth cycles. Prices must trend upward over prolonged horizons to ration physical demand.
+            When a mine floods, frost hits coffee crops, or pipelines freeze, replacement supply cannot be created instantaneously. Mining exploration requires 7â€“10 years of capex; agriculture follows seasonal growth cycles. Prices must trend upward over prolonged horizons to ration physical demand.
           </p>
         </div>
         <div class="pillar-box">
@@ -512,23 +525,27 @@
       <div class="pillars-grid">
         <div class="pillar-box">
           <h4>Risk-Based Position Sizing</h4>
-          <p>
-            Sizes positions such that dollar risk is held strictly constant (1.5% of equity) regardless of price:
-            $$\text{Size} = \frac{\text{Capital} \times \text{Risk \%}}{\text{ATR}_{t-1} \times \text{Stop Mult}}$$
-            Choppy, high-volatility periods automatically scale down position size.
-          </p>
+          <p>Sizes positions such that dollar risk is held strictly constant (1.5% of equity) regardless of current market price levels:</p>
+          <div class="formula-box">
+            Position Size = (Capital &times; 1.5% Risk) / (2.0 &times; ATR)
+          </div>
+          <p>In choppy, high-volatility regimes, position size automatically contracts to keep dollar downside strictly capped.</p>
         </div>
         <div class="pillar-box">
           <h4>Dynamic ATR Trailing Stops</h4>
-          <p>
-            Stops trail upward as prices rise ($\text{High}_t - 2\times\text{ATR}$) and are never loosened downward. Evaluated <strong>before</strong> model signals each morning—risk control always supersedes strategy opinion.
-          </p>
+          <p>Stops ratchet upward as prices make new highs and are never loosened downward:</p>
+          <div class="formula-box">
+            Trailing Stop = High &minus; (2.0 &times; ATR)
+          </div>
+          <p>Evaluated <strong>before</strong> model entry/exit signals each morningâ€”risk containment always supersedes strategy opinion.</p>
         </div>
         <div class="pillar-box">
           <h4>Turnover Friction &amp; MTM Accounting</h4>
-          <p>
-            Deducts 5 bps ($0.05\%$) on total notional turnover on every fill. Generates continuous daily mark-to-market equity curves rather than exit-only PnL.
-          </p>
+          <p>Deducts 5 basis points (0.05%) on total notional turnover on every fill:</p>
+          <div class="formula-box">
+            Cost = Fill Price &times; Position &times; 0.0005
+          </div>
+          <p>Tracks daily mark-to-market portfolio equity rather than discrete exit-only PnL.</p>
         </div>
       </div>
     </section>
@@ -545,3 +562,4 @@
 
 </body>
 </html>
+
