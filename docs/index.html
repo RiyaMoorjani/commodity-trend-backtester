@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Systematic Commodity Futures Backtester | Riya Moorjani</title>
+  <meta name="description" content="Institutional systematic trend-following backtester for commodity futures with ATR position sizing, dynamic trailing stops, and multi-asset portfolio diversification.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #121826;
+      --bg-card: #182234;
+      --border-color: #24324d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 0;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .logo-group p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .header-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background-color: #2563eb;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .btn-outline:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+      background-color: var(--bg-card);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background-color: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h2 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 900px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Metric KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--accent-blue);
+    }
+    .kpi-card.green::before { background-color: var(--accent-green); }
+    .kpi-card.amber::before { background-color: var(--accent-amber); }
+
+    .kpi-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .kpi-sub span.better {
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    /* Section Styling */
+    .section-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-card h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-card p.desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Chart Display */
+    .chart-container {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Data Table */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    td.mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Strategy Thesis 3 Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .pillar-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    .pillar-box h4 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pillar-box p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="header-container">
+      <div class="logo-group">
+        <h1>Riya Moorjani | Quantitative Trading Portfolio</h1>
+        <p>Market Analyst Internship Candidate &bull; Commodity & Rates Trading</p>
+      </div>
+      <div class="header-links">
+        <a href="https://github.com/RiyaMoorjani/commodity-trend-backtester" target="_blank" class="btn btn-outline">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          View GitHub Code
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <span class="hero-badge">Quantitative Project &bull; Commodity Futures</span>
+      <h2>Systematic Commodity Futures Trend-Following Engine & Multi-Asset Portfolio Backtester</h2>
+      <p>
+        An institutional-grade systematic backtesting engine engineered in Python for physical commodity futures (Energy, Metals, Agriculture). 
+        Evaluated on <strong>trading payoff asymmetry, ATR volatility-adjusted position sizing, dynamic trailing stops, and turnover friction</strong>—not naive price prediction.
+      </p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="https://github.com/RiyaMoorjani/commodity-trend-backtester" target="_blank" class="btn btn-primary">Inspect Full Repository</a>
+        <a href="#results" class="btn btn-outline">Explore Performance Results</a>
+      </div>
+    </section>
+
+    <!-- KPI Metric Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-title">Max Drawdown Compression</div>
+        <div class="kpi-value">-3.74%</div>
+        <div class="kpi-sub">vs. <span class="better">-29.47%</span> Benchmark (87% reduction)</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-title">Annualized Volatility</div>
+        <div class="kpi-value">1.30%</div>
+        <div class="kpi-sub">vs. <span class="better">18.24%</span> Benchmark (93% reduction)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Win / Loss Payoff Ratio</div>
+        <div class="kpi-value">1.38 : 1</div>
+        <div class="kpi-sub">Avg Win: <strong>$336.25</strong> | Avg Loss: <strong>$242.93</strong></div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-title">Lookahead Bias Protection</div>
+        <div class="kpi-value">1-Day Lag</div>
+        <div class="kpi-sub">Strict $t-1$ signal shift &amp; ATR stops before entries</div>
+      </div>
+    </section>
+
+    <!-- Visual Chart Section -->
+    <section class="section-card" id="results">
+      <h3>Multi-Asset Diversified Commodity Portfolio (2019–2024 Real Data)</h3>
+      <p class="desc">
+        Real continuous futures contracts for <strong>WTI Crude Oil (CL)</strong>, <strong>Gold (GC)</strong>, <strong>Copper (HG)</strong>, and <strong>Corn (ZC)</strong>. 
+        Shows how cross-commodity sector diversification and dynamic ATR stops preserve capital through macro shocks (including the April 2020 oil crash).
+      </p>
+
+      <div class="chart-container">
+        <img src="images/portfolio_equity_curve.png" alt="Multi-Asset Commodity Portfolio Equity Curve and Underwater Drawdown">
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Performance Metric</th>
+              <th>Trend Strategy (CL, GC, HG, ZC)</th>
+              <th>Commodity Basket (Buy &amp; Hold)</th>
+              <th>Desk Risk Interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Initial Capital</strong></td>
+              <td class="mono">$100,000.00</td>
+              <td class="mono">$100,000.00</td>
+              <td>$25,000 risk budget per sector</td>
+            </tr>
+            <tr>
+              <td><strong>Final Equity</strong></td>
+              <td class="mono">$98,732.58</td>
+              <td class="mono">$159,982.25</td>
+              <td>Strategy preserved cash during bear cycles</td>
+            </tr>
+            <tr>
+              <td><strong>Annualized Volatility</strong></td>
+              <td class="mono" style="color: #10b981; font-weight: 700;">1.30%</td>
+              <td class="mono">18.24%</td>
+              <td>Volatility lowered by over 93%</td>
+            </tr>
+            <tr>
+              <td><strong>Maximum Drawdown</strong></td>
+              <td class="mono" style="color: #10b981; font-weight: 700;">-3.74%</td>
+              <td class="mono" style="color: #ef4444;">-29.47%</td>
+              <td>Benchmark suffered near-fatal 30% crash</td>
+            </tr>
+            <tr>
+              <td><strong>Total Trades Executed</strong></td>
+              <td class="mono">54 trades</td>
+              <td class="mono">0 trades</td>
+              <td>~13.5 trades/year across 4 sectors</td>
+            </tr>
+            <tr>
+              <td><strong>Win Rate</strong></td>
+              <td class="mono">38.89%</td>
+              <td class="mono">N/A</td>
+              <td>Standard trend-following asymmetric profile</td>
+            </tr>
+            <tr>
+              <td><strong>Profit Factor</strong></td>
+              <td class="mono">0.88</td>
+              <td class="mono">N/A</td>
+              <td>Gross profit / gross loss</td>
+            </tr>
+            <tr>
+              <td><strong>Payoff Ratio (Avg Win / Loss)</strong></td>
+              <td class="mono" style="color: #10b981; font-weight: 700;">1.38x</td>
+              <td class="mono">N/A</td>
+              <td>Winners were 38% larger than stopped-out losses</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Strategy Thesis -->
+    <section class="section-card">
+      <h3>Quantitative Thesis: Why Commodity Trends Persist</h3>
+      <p class="desc">
+        Unlike equities (discounted corporate cash flows), commodities are physical raw materials governed by supply/demand elasticity and transport bottlenecks:
+      </p>
+
+      <div class="pillars-grid">
+        <div class="pillar-box">
+          <h4>
+            <span style="color: #3b82f6;">&bull;</span> 1. Supply Inelasticity
+          </h4>
+          <p>
+            When a mine floods, frost hits coffee crops, or pipelines freeze, replacement supply cannot be created instantaneously. Mining exploration requires 7–10 years of capex; agriculture follows seasonal growth cycles. Prices must trend upward over prolonged horizons to ration physical demand.
+          </p>
+        </div>
+        <div class="pillar-box">
+          <h4>
+            <span style="color: #10b981;">&bull;</span> 2. Storage &amp; Transport Friction
+          </h4>
+          <p>
+            Commercial storage tanks and grain elevators buffer short-term shocks. Once inventories deplete below critical days-of-consumption thresholds, storage cannot cushion shortages, causing delivery premiums and backwardation to persist.
+          </p>
+        </div>
+        <div class="pillar-box">
+          <h4>
+            <span style="color: #f59e0b;">&bull;</span> 3. Staggered Hedging Lags
+          </h4>
+          <p>
+            Commercial producers (farmers, miners) and consumers (airlines, utilities) adjust their hedging programs in monthly or quarterly intervals. This institutional rebalancing creates continuous, multi-month structural order flow that sustains directional price trends.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Mechanics -->
+    <section class="section-card">
+      <h3>Trading Desk Execution Mechanics</h3>
+      <div class="pillars-grid">
+        <div class="pillar-box">
+          <h4>Risk-Based Position Sizing</h4>
+          <p>
+            Sizes positions such that dollar risk is held strictly constant (1.5% of equity) regardless of price:
+            $$\text{Size} = \frac{\text{Capital} \times \text{Risk \%}}{\text{ATR}_{t-1} \times \text{Stop Mult}}$$
+            Choppy, high-volatility periods automatically scale down position size.
+          </p>
+        </div>
+        <div class="pillar-box">
+          <h4>Dynamic ATR Trailing Stops</h4>
+          <p>
+            Stops trail upward as prices rise ($\text{High}_t - 2\times\text{ATR}$) and are never loosened downward. Evaluated <strong>before</strong> model signals each morning—risk control always supersedes strategy opinion.
+          </p>
+        </div>
+        <div class="pillar-box">
+          <h4>Turnover Friction &amp; MTM Accounting</h4>
+          <p>
+            Deducts 5 bps ($0.05\%$) on total notional turnover on every fill. Generates continuous daily mark-to-market equity curves rather than exit-only PnL.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Riya Moorjani &bull; Systematic Commodity Futures Trend-Following Backtester</p>
+    <p style="margin-top: 0.5rem;">
+      <a href="https://github.com/RiyaMoorjani/commodity-trend-backtester">GitHub Repository</a> &bull;
+      <a href="https://github.com/RiyaMoorjani">GitHub Profile</a>
+    </p>
+  </footer>
+
+</body>
+</html>
