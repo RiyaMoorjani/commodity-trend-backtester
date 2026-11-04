@@ -4,12 +4,10 @@
 [![Tests](https://img.shields.io/badge/Unit%20Tests-18%20Passing-brightgreen.svg)](tests/)
 [![Strategy](https://img.shields.io/badge/Strategy-Systematic%20Trend%20Following-orange.svg)]()
 [![Asset Class](https://img.shields.io/badge/Asset%20Class-Commodity%20Futures-darkred.svg)]()
-[![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)]()
 [![Author](https://img.shields.io/badge/Author-Riya%20Moorjani-purple.svg)](https://github.com/RiyaMoorjani)
 
 > **Author**: [Riya Moorjani](https://github.com/RiyaMoorjani)  
-> **Target Role**: Market Analyst / Quantitative Research Internship at Commodity & Rates Trading Desks  
-> **Core Focus**: Institutional execution mechanics, volatility-adjusted position sizing, dynamic ATR trailing stops, multi-asset diversification, and performance asymmetry over naive price prediction.
+
 
 ---
 
