@@ -15,11 +15,14 @@
 
 ### The Core Problem with Amateur Backtesting
 Most entry-level algorithmic trading projects make three fatal errors:
-1. **Evaluating on accuracy/RMSE** instead of trading payoff asymmetry and risk-adjusted metrics.
-2. **Sizing positions by fixed lot size** (or "how much cash I have") instead of normalizing risk relative to current asset volatility.
-3. **Suffering from lookahead bias** by executing trades on the same day an indicator cross occurs.
+1. **Evaluating on accuracy/RMSE** instead of trading asymmetry and risk-adjusted metrics.
+2. Here risk is managed by 1.5 % of total capital to be invested per trade . (capital preservation)
+3. **Sizing positions by fixed lot size** (or "how much cash I have") instead of normalizing risk relative to current asset volatility.
+position size = amount that can be risked /risk per trade
+4. **Suffering from lookahead bias** by executing trades on the same day an indicator cross occurs.
+Data leakage prevented by maintaining chronological order . 
 
-This project implements a modular, institutional-grade systematic trend-following backtester designed specifically for physical commodity futures—tested on both a 4-regime synthetic environment and **real historical exchange data** across Energy, Metals, and Agriculture.
+This project implements a modular,  trend-following backtester designed specifically for physical commodity futures—tested on both a 4-regime synthetic environment and **real historical exchange data** across Energy, Metals, and Agriculture.
 
 ---
 
@@ -41,7 +44,7 @@ Because physical commodity imbalances resolve gradually rather than instantaneou
 ## 2. Multi-Asset Portfolio Performance (Real Historical Data: 2019–2024)
 
 Trading desks never trade a single commodity in isolation—they trade a **diversified basket across physical sectors** (Energy, Precious Metals, Industrial Metals, Agriculture) to capture uncorrelated trend regimes.
-
+This in return reduces loss , because different factors affect different commodities So when the capital is invested in a shared ratio among all commodities the  overall net loss while taking them all into consideration in minimized.(-3.7% reduction in loss) 
 ### Portfolio Performance Table (Strategy vs. Equal-Weight Commodity Benchmark)
 
 | Performance Metric | Diversified Trend Strategy (CL, GC, HG, ZC) | Equal-Weight Buy & Hold Benchmark | Desk Interpretation |
